@@ -3800,10 +3800,10 @@ Clima: 12°C a 19°C • Jaqueta corta-vento para neblina matinal no Moldava
   }
 
   function getStatusCategory(status) {
-    const s = norm(status);
-    if (s.includes('conclu')) return 'Concluídas';
-    if (s.includes('proxim') || s.includes('confirm')) return 'Próximas';
-    return 'Em Planejamento';
+  const s = norm(status);
+  if (s.includes('conclu')) return 'Concluídas';
+  if (s.includes('proxim') || s.includes('confirm') || s.includes('andamento')) return 'Próximas';
+  return 'Em Planejamento';
   }
 
   async function autoGeocode(city, country) {
@@ -3874,7 +3874,11 @@ Clima: 12°C a 19°C • Jaqueta corta-vento para neblina matinal no Moldava
 
     for (const t of trips) {
       const cat = getStatusCategory(t.status);
-      const citiesList = String(t.city || '')
+      const rawCity = String(t.city || '');
+      const insideParens = rawCity.match(/\(([^)]+)\)/);
+      const cleanCityStr = insideParens ? insideParens[1] : rawCity;
+
+      const citiesList = cleanCityStr
         .split(/[,/&•+–-]|\s+e\s+|\s+and\s+/i)
         .map(c => c.trim())
         .filter(c => c.length >= 2);
